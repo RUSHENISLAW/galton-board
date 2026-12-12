@@ -10,20 +10,18 @@ H = 820
 MARGIN = 30
 TOP = 90
 FLOOR = H - 20
-PEG_R = 4
-BALL_R = 6
-SPAWN_EVERY = 7
-DT = 0.09
+DEFAULT_ROWS = 12
+DEFAULT_SPEED = 5
 
 PEG_COLOR = "#3d4451"
 BALL_COLOR = "#e4572e"
 BAR_COLOR = "#2e86ab"
 LINE_COLOR = "#c9ccd3"
 
-board = GaltonBoard(rows=12)
+board = GaltonBoard(rows=DEFAULT_ROWS)
 canvas = document.getElementById("board")
 ctx = canvas.getContext("2d")
-state = {"running": False, "scheduled": False, "frame": 0}
+state = {"running": False, "scheduled": False, "frame": 0, "speed": DEFAULT_SPEED}
 
 
 def setup_canvas():
@@ -41,6 +39,18 @@ def layout():
     return dx, dy, bins_top
 
 
+def radii(dx):
+    return min(4.0, dx * 0.1), min(6.0, dx * 0.17)
+
+
+def step_size():
+    return 0.03 + state["speed"] * 0.012
+
+
+def spawn_every():
+    return max(2, round(14 - state["speed"] * 1.4))
+
+
 def peg_x(r, k, dx):
     return W / 2 + (k - r / 2) * dx
 
@@ -56,7 +66,8 @@ def bar_unit(bins_top):
 
 def ball_xy(ball, dx, dy, bins_top, unit):
     n = board.rows
-    lift = PEG_R + BALL_R
+    peg_r, ball_r = radii(dx)
+    lift = peg_r + ball_r
     t = ball.t
     if ball.phase < 0:
         y0 = 20
@@ -73,7 +84,7 @@ def ball_xy(ball, dx, dy, bins_top, unit):
     k = ball.bin
     x = peg_x(n, k, dx)
     y0 = bins_top - lift
-    y1 = FLOOR - board.bins[k] * unit - BALL_R
+    y1 = FLOOR - board.bins[k] * unit - ball_r
     return x, y0 + (y1 - y0) * t * t
 
 
@@ -89,14 +100,15 @@ def draw_funnel():
 
 
 def draw_pegs(dx, dy):
+    peg_r, _ = radii(dx)
     ctx.fillStyle = PEG_COLOR
     ctx.beginPath()
     for r in range(board.rows):
         y = peg_y(r, dy)
         for k in range(r + 1):
             x = peg_x(r, k, dx)
-            ctx.moveTo(x + PEG_R, y)
-            ctx.arc(x, y, PEG_R, 0, 2 * math.pi)
+            ctx.moveTo(x + peg_r, y)
+            ctx.arc(x, y, peg_r, 0, 2 * math.pi)
     ctx.fill()
 
 
@@ -113,21 +125,23 @@ def draw_bins(dx, bins_top, unit):
     ctx.lineTo(peg_x(n, n + 0.5, dx), FLOOR)
     ctx.stroke()
     ctx.fillStyle = BAR_COLOR
+    gap = min(3.0, dx * 0.08)
     for k, count in enumerate(board.bins):
         if count == 0:
             continue
         height = count * unit
-        left = peg_x(n, k - 0.5, dx) + 3
-        ctx.fillRect(left, FLOOR - height, dx - 6, height)
+        left = peg_x(n, k - 0.5, dx) + gap
+        ctx.fillRect(left, FLOOR - height, dx - 2 * gap, height)
 
 
 def draw_balls(dx, dy, bins_top, unit):
+    _, ball_r = radii(dx)
     ctx.fillStyle = BALL_COLOR
     ctx.beginPath()
     for ball in board.balls:
         x, y = ball_xy(ball, dx, dy, bins_top, unit)
-        ctx.moveTo(x + BALL_R, y)
-        ctx.arc(x, y, BALL_R, 0, 2 * math.pi)
+        ctx.moveTo(x + ball_r, y)
+        ctx.arc(x, y, ball_r, 0, 2 * math.pi)
     ctx.fill()
 
 
@@ -147,14 +161,21 @@ def sync_buttons():
     document.getElementById("pause").disabled = not state["running"]
 
 
+def sync_settings():
+    document.getElementById("rows").value = str(board.rows)
+    document.getElementById("rows-value").innerText = str(board.rows)
+    document.getElementById("speed").value = str(state["speed"])
+    document.getElementById("speed-value").innerText = str(state["speed"])
+
+
 def tick(timestamp):
     if not state["running"]:
         state["scheduled"] = False
         return
     state["frame"] += 1
-    if state["frame"] % SPAWN_EVERY == 1:
+    if (state["frame"] - 1) % spawn_every() == 0:
         board.spawn()
-    board.update(DT)
+    board.update(step_size())
     draw()
     window.requestAnimationFrame(tick_proxy)
 
@@ -186,8 +207,27 @@ def on_reset(event):
     draw()
 
 
+@when("input", "#rows")
+def on_rows(event):
+    rows = int(document.getElementById("rows").value)
+    if rows != board.rows:
+        board.rows = rows
+        board.reset()
+        state["frame"] = 0
+    sync_settings()
+    draw()
+
+
+@when("input", "#speed")
+def on_speed(event):
+    state["speed"] = int(document.getElementById("speed").value)
+    sync_settings()
+
+
 setup_canvas()
 sync_buttons()
+sync_settings()
 draw()
 document.getElementById("loading").classList.add("hidden")
 document.getElementById("controls").classList.remove("hidden")
+document.getElementById("settings").classList.remove("hidden")

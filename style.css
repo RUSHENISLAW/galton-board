@@ -61,6 +61,32 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-bottom: 14px;
+  color: #3d4451;
+  font-size: 0.95rem;
+}
+
+.settings label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.settings input[type="range"] {
+  width: 160px;
+  accent-color: #2e86ab;
+}
+
+.value {
+  min-width: 2ch;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .stage {
   position: relative;
   background: #fbfaf7;

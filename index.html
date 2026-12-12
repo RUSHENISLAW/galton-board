@@ -22,6 +22,11 @@
       <span id="count" class="count"></span>
     </div>
 
+    <div id="settings" class="settings hidden">
+      <label>Rows <input type="range" id="rows" min="5" max="20" step="1"> <span id="rows-value" class="value"></span></label>
+      <label>Speed <input type="range" id="speed" min="1" max="10" step="1"> <span id="speed-value" class="value"></span></label>
+    </div>
+
     <div class="stage">
       <canvas id="board" width="720" height="820"></canvas>
       <div id="loading" class="loading">Loading Python&hellip;</div>

@@ -2,8 +2,35 @@
 
 AI tool: Claude
 
-## Prompt 1: Initial build
+Every message I sent the AI for this project is listed below in order, word for word. Each project prompt is followed by a short note on what changed.
+
+## Planning (before any code)
+
+1. *[Pasted the assignment instructions]*
+2. *[Pasted the assignment instructions again, together with the project ideas spreadsheet]*
+
+## Project prompts
+
+### Prompt 1: Initial build
 
 > use python and begin
 
-This prompt asked Claude to start the planned initial build: a single-page "Galton Board" website where balls drop through 12 rows of pegs, bounce left or right with a 50% chance at each peg, and collect in bins at the bottom to form a histogram, with Start, Pause and Reset buttons. "Use python" meant writing it in Python, so it runs in the browser with PyScript and can be hosted on GitHub Pages.
+Change made: Built the first version. It is a single-page "Galton Board" website where balls drop through 12 rows of pegs, bounce left or right with a 50% chance at each peg, and collect in bins at the bottom to form a histogram, with Start, Pause and Reset buttons. It is written in Python and runs in the browser with PyScript, so it can be hosted on GitHub Pages.
+
+### Prompt 2: Rows and speed sliders
+
+> ok lets do that and will you record it says for step 11 for all the prompts that were fed to the AI and the markdown file? I want to make sure we get all 10 steps odne
+
+Change made: Added a Rows slider (5–20), which rebuilds the board with that many rows of pegs, and a Speed slider (1–10), which controls how fast balls fall and how often new ones drop. Pegs and balls now resize to fit the number of rows.
+
+## Setup help (no code changes)
+
+These messages were about creating the GitHub repo, unzipping the project and pushing with Git Bash. They did not change the code.
+
+- > can you look at my google chrome i tried creating empty pubic repo
+- > taje a screenshot and look for me please
+- > how to To push the first version, unzip `galton-board.zip`, then open Git Bash inside the folder that contains `index.html` and `main.py`, and run:
+- > i dont see a galton-board.zip
+- > can you look at my galton board zip and find git bash
+- > authentication succeeded
+- > do i need to for the project am i done? Should I email professor?
