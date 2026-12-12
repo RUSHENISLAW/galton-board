@@ -27,6 +27,7 @@ class GaltonBoard:
         self.bins = [0] * (self.rows + 1)
         self.balls = []
         self.dropped = 0
+        self.peg_hits = 0
 
     @property
     def landed(self):
@@ -94,6 +95,8 @@ class GaltonBoard:
             while ball.t >= 1.0 and ball.phase <= self.rows:
                 ball.t -= 1.0
                 ball.phase += 1
+                if ball.phase < self.rows:
+                    self.peg_hits += 1
             if ball.phase > self.rows:
                 finished.append(ball)
         for ball in finished:

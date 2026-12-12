@@ -77,6 +77,16 @@ Change made: Added a "Random Walk: From Pegs to Prices" panel under the board. E
 
 Change made: Each bin now shows how many balls it holds just above its bar (shortened to "1.2k" style when bins are narrow). Bars are colored on a gradient from pale blue for the shortest to deep navy for the tallest, so the shape of the curve stands out. The legend swatch shows the gradient.
 
+### Prompt 10: Peg click sounds
+
+> i dont want to do that lets do another thing
+
+The AI then offered four options (dark mode, PNG/CSV export, a prediction game, peg sounds), and I picked:
+
+> Peg click sounds
+
+Change made: Balls now make a soft click when they hit pegs, at slightly varied pitches, and a low thunk when they land in a bin. Clicks are capped at about 20 per second so many balls at once still sound pleasant rather than like a buzz. Sound starts when Start is pressed, since browsers only allow audio after a click. A "Sound: On / Off" button mutes and unmutes it.
+
 ## Setup help (no code changes)
 
 These messages were about creating the GitHub repo, unzipping the project and pushing with Git Bash. They did not change the code.

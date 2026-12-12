@@ -1,4 +1,5 @@
 import math
+import random
 
 from pyscript import document, window, when
 from pyscript.ffi import create_proxy
@@ -39,7 +40,7 @@ canvas = document.getElementById("board")
 ctx = canvas.getContext("2d")
 walk_canvas = document.getElementById("walk")
 wctx = walk_canvas.getContext("2d")
-state = {"running": False, "scheduled": False, "frame": 0, "speed": DEFAULT_SPEED, "featured": None, "trail": [], "hold": 0}
+state = {"running": False, "scheduled": False, "frame": 0, "speed": DEFAULT_SPEED, "featured": None, "trail": [], "hold": 0, "sound": True, "audio": None, "hits_seen": 0, "last_click": -99, "last_thunk": -99}
 
 
 def setup_canvas():
@@ -452,6 +453,54 @@ def sync_settings():
     document.getElementById("bias-value").innerText = f"{bias}% right"
 
 
+def ensure_audio():
+    if state["audio"] is None:
+        try:
+            state["audio"] = window.AudioContext.new()
+        except Exception:
+            state["sound"] = False
+            sync_sound()
+            return None
+    if state["audio"].state == "suspended":
+        state["audio"].resume()
+    return state["audio"]
+
+
+def blip(freq, volume, length, wave):
+    audio = state["audio"]
+    if audio is None or not state["sound"]:
+        return
+    t = audio.currentTime
+    osc = audio.createOscillator()
+    gain = audio.createGain()
+    osc.type = wave
+    osc.frequency.value = freq
+    gain.gain.setValueAtTime(volume, t)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + length)
+    osc.connect(gain)
+    gain.connect(audio.destination)
+    osc.start(t)
+    osc.stop(t + length + 0.02)
+
+
+def play_sounds(finished):
+    hits = board.peg_hits - state["hits_seen"]
+    state["hits_seen"] = board.peg_hits
+    if not state["sound"]:
+        return
+    frame = state["frame"]
+    if hits > 0 and frame - state["last_click"] >= 3:
+        blip(random.uniform(900, 1500), 0.05, 0.04, "triangle")
+        state["last_click"] = frame
+    if finished and frame - state["last_thunk"] >= 6:
+        blip(random.uniform(150, 190), 0.09, 0.12, "sine")
+        state["last_thunk"] = frame
+
+
+def sync_sound():
+    document.getElementById("sound").innerText = "Sound: On" if state["sound"] else "Sound: Off"
+
+
 def tick(timestamp):
     if not state["running"]:
         state["scheduled"] = False
@@ -464,6 +513,7 @@ def tick(timestamp):
             state["trail"] = []
     finished = board.update(step_size())
     record_trail(finished)
+    play_sounds(finished)
     draw()
     window.requestAnimationFrame(tick_proxy)
 
@@ -474,6 +524,8 @@ tick_proxy = create_proxy(tick)
 @when("click", "#start")
 def on_start(event):
     state["running"] = True
+    if state["sound"]:
+        ensure_audio()
     sync_buttons()
     if not state["scheduled"]:
         state["scheduled"] = True
@@ -492,8 +544,17 @@ def on_reset(event):
     state["frame"] = 0
     board.reset()
     clear_highlight()
+    state.update(hits_seen=0, last_click=-99, last_thunk=-99)
     sync_buttons()
     draw()
+
+
+@when("click", "#sound")
+def on_sound(event):
+    state["sound"] = not state["sound"]
+    if state["sound"]:
+        ensure_audio()
+    sync_sound()
 
 
 @when("click", "#new-paths")
@@ -515,6 +576,7 @@ def on_rows(event):
         board.rows = rows
         board.reset()
         clear_highlight()
+        state.update(hits_seen=0, last_click=-99, last_thunk=-99)
         state["frame"] = 0
         new_paths()
         draw_walk()
@@ -539,6 +601,7 @@ def on_bias(event):
 
 setup_canvas()
 sync_buttons()
+sync_sound()
 sync_settings()
 draw()
 new_paths()

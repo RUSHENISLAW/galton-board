@@ -48,6 +48,15 @@ button:hover:not(:disabled) {
   background: #3d4451;
 }
 
+button.ghost {
+  background: transparent;
+  color: #22262e;
+}
+
+button.ghost:hover {
+  background: #e8e5dd;
+}
+
 button.accent {
   margin-left: auto;
   background: #2e86ab;
