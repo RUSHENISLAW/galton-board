@@ -18,6 +18,8 @@ PEG_COLOR = "#3d4451"
 BALL_COLOR = "#e4572e"
 BAR_COLOR = "#2e86ab"
 LINE_COLOR = "#c9ccd3"
+THEORY_COLOR = "#22262e"
+TEXT_COLOR = "#3d4451"
 
 board = GaltonBoard(rows=DEFAULT_ROWS, p_right=DEFAULT_BIAS / 100)
 canvas = document.getElementById("board")
@@ -61,7 +63,7 @@ def peg_y(r, dy):
 
 
 def bar_unit(bins_top):
-    peak = max(board.bins)
+    peak = max(max(board.bins), max(board.expected_counts()))
     return min(4.0, (FLOOR - bins_top - 30) / max(peak, 1))
 
 
@@ -135,6 +137,44 @@ def draw_bins(dx, bins_top, unit):
         ctx.fillRect(left, FLOOR - height, dx - 2 * gap, height)
 
 
+def draw_theory(dx, unit):
+    if board.landed == 0:
+        return
+    n = board.rows
+    points = [(peg_x(n, k, dx), FLOOR - count * unit) for k, count in enumerate(board.expected_counts())]
+    ctx.strokeStyle = THEORY_COLOR
+    ctx.lineWidth = 2.5
+    ctx.beginPath()
+    ctx.moveTo(*points[0])
+    for x, y in points[1:]:
+        ctx.lineTo(x, y)
+    ctx.stroke()
+    ctx.fillStyle = THEORY_COLOR
+    ctx.beginPath()
+    for x, y in points:
+        ctx.moveTo(x + 3.5, y)
+        ctx.arc(x, y, 3.5, 0, 2 * math.pi)
+    ctx.fill()
+
+
+def draw_legend():
+    x, y = MARGIN, 22
+    ctx.font = "14px system-ui, sans-serif"
+    ctx.textBaseline = "middle"
+    ctx.fillStyle = BAR_COLOR
+    ctx.fillRect(x, y - 6, 14, 12)
+    ctx.fillStyle = TEXT_COLOR
+    ctx.fillText("Simulation", x + 22, y)
+    ctx.strokeStyle = THEORY_COLOR
+    ctx.lineWidth = 2.5
+    ctx.beginPath()
+    ctx.moveTo(x, y + 24)
+    ctx.lineTo(x + 14, y + 24)
+    ctx.stroke()
+    ctx.fillStyle = TEXT_COLOR
+    ctx.fillText("Theory (binomial)", x + 22, y + 24)
+
+
 def draw_balls(dx, dy, bins_top, unit):
     _, ball_r = radii(dx)
     ctx.fillStyle = BALL_COLOR
@@ -153,7 +193,9 @@ def draw():
     draw_funnel()
     draw_pegs(dx, dy)
     draw_bins(dx, bins_top, unit)
+    draw_theory(dx, unit)
     draw_balls(dx, dy, bins_top, unit)
+    draw_legend()
     document.getElementById("count").innerText = f"Balls dropped: {board.dropped}   Landed: {board.landed}"
 
 

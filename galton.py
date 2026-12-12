@@ -1,3 +1,4 @@
+import math
 import random
 
 
@@ -30,6 +31,14 @@ class GaltonBoard:
     @property
     def landed(self):
         return sum(self.bins)
+
+    def binomial_probabilities(self):
+        n, p = self.rows, self.p_right
+        return [math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n + 1)]
+
+    def expected_counts(self):
+        total = self.landed
+        return [total * prob for prob in self.binomial_probabilities()]
 
     def spawn(self):
         ball = Ball(self.rows, self.p_right, self.rng)

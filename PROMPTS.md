@@ -29,6 +29,12 @@ Change made: Added a Rows slider (5–20), which rebuilds the board with that ma
 
 Change made: Added a Bias slider (10%–90%) that sets the chance a ball bounces right at each peg. At 50% the bell curve is centered. Higher values shift it right and lower values shift it left. The change applies to newly dropped balls, so pressing Reset shows a clean leaning curve.
 
+### Prompt 4: Theoretical binomial curve
+
+> draw the theoretical binomial curve on top of the bins so i can compare the simulation to theory\
+
+Change made: Added a dark line over the histogram showing how many balls theory predicts for each bin. It uses the binomial formula C(n, k) · p^k · (1 − p)^(n − k), multiplied by the number of balls that have landed, so it updates with the Rows and Bias sliders. Added a legend labeling the simulation bars and the theory line.
+
 ## Setup help (no code changes)
 
 These messages were about creating the GitHub repo, unzipping the project and pushing with Git Bash. They did not change the code.
