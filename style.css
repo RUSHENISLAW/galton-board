@@ -87,6 +87,10 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 
+.value.wide {
+  min-width: 9ch;
+}
+
 .stage {
   position: relative;
   background: #fbfaf7;

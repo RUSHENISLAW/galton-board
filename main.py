@@ -12,13 +12,14 @@ TOP = 90
 FLOOR = H - 20
 DEFAULT_ROWS = 12
 DEFAULT_SPEED = 5
+DEFAULT_BIAS = 50
 
 PEG_COLOR = "#3d4451"
 BALL_COLOR = "#e4572e"
 BAR_COLOR = "#2e86ab"
 LINE_COLOR = "#c9ccd3"
 
-board = GaltonBoard(rows=DEFAULT_ROWS)
+board = GaltonBoard(rows=DEFAULT_ROWS, p_right=DEFAULT_BIAS / 100)
 canvas = document.getElementById("board")
 ctx = canvas.getContext("2d")
 state = {"running": False, "scheduled": False, "frame": 0, "speed": DEFAULT_SPEED}
@@ -166,6 +167,9 @@ def sync_settings():
     document.getElementById("rows-value").innerText = str(board.rows)
     document.getElementById("speed").value = str(state["speed"])
     document.getElementById("speed-value").innerText = str(state["speed"])
+    bias = round(board.p_right * 100)
+    document.getElementById("bias").value = str(bias)
+    document.getElementById("bias-value").innerText = f"{bias}% right"
 
 
 def tick(timestamp):
@@ -221,6 +225,12 @@ def on_rows(event):
 @when("input", "#speed")
 def on_speed(event):
     state["speed"] = int(document.getElementById("speed").value)
+    sync_settings()
+
+
+@when("input", "#bias")
+def on_bias(event):
+    board.p_right = int(document.getElementById("bias").value) / 100
     sync_settings()
 
 

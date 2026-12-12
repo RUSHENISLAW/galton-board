@@ -23,6 +23,12 @@ Change made: Built the first version. It is a single-page "Galton Board" website
 
 Change made: Added a Rows slider (5–20), which rebuilds the board with that many rows of pegs, and a Speed slider (1–10), which controls how fast balls fall and how often new ones drop. Pegs and balls now resize to fit the number of rows.
 
+### Prompt 3: Bias slider
+
+> add a bias slider that changes the left/right probability so the curve can lean to one side
+
+Change made: Added a Bias slider (10%–90%) that sets the chance a ball bounces right at each peg. At 50% the bell curve is centered. Higher values shift it right and lower values shift it left. The change applies to newly dropped balls, so pressing Reset shows a clean leaning curve.
+
 ## Setup help (no code changes)
 
 These messages were about creating the GitHub repo, unzipping the project and pushing with Git Bash. They did not change the code.
