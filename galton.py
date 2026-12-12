@@ -57,6 +57,24 @@ class GaltonBoard:
     def theory_sd(self):
         return math.sqrt(self.rows * self.p_right * (1 - self.p_right))
 
+    def walk_paths(self, count, start=100.0, up=1.04):
+        paths = []
+        for _ in range(count):
+            price = start
+            path = [price]
+            for _ in range(self.rows):
+                price = price * up if self.rng.random() < self.p_right else price / up
+                path.append(price)
+            paths.append(path)
+        return paths
+
+    def walk_band(self, t, z, start=100.0, up=1.04):
+        log_up = math.log(up)
+        p = self.p_right
+        center = t * (2 * p - 1) * log_up
+        spread = 2 * log_up * math.sqrt(t * p * (1 - p))
+        return start * math.exp(center + z * spread)
+
     def drop_instantly(self, count):
         for _ in range(count):
             k = sum(1 for _ in range(self.rows) if self.rng.random() < self.p_right)

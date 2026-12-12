@@ -65,6 +65,12 @@ Change made: Added a "Drop 1,000 instantly" button. It runs 1,000 balls through 
 
 Change made: One ball at a time is now drawn larger in purple and leaves a purple trail showing each left or right bounce on its way down. When it lands, its full path stays on screen for about a second, then the next new ball becomes the highlighted one. Added it to the legend. Reset and changing the number of rows clear the trail.
 
+### Prompt 8: Random walk fan chart
+
+> Add a Random Walk panel that treats each left/right step as a down/up price move. Plot 20 sample price paths as a fan chart, with a short explanation of how this relates to stock price models.
+
+Change made: Added a "Random Walk: From Pegs to Prices" panel under the board. Each of 20 sample paths is one pretend ball: a bounce right multiplies the price by 1.04 and a bounce left divides it by 1.04, starting at $100. Shaded bands show where theory says paths should fall (within 1 and 2 standard deviations), and a dark line shows the center path. The chart follows the Rows and Bias sliders (bias acts like drift), and a "New paths" button draws a fresh set. A short explanation connects it to the binomial option-pricing model and Black–Scholes, with a caveat about where real prices differ.
+
 ## Setup help (no code changes)
 
 These messages were about creating the GitHub repo, unzipping the project and pushing with Git Bash. They did not change the code.

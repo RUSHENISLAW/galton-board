@@ -21,11 +21,21 @@ LINE_COLOR = "#c9ccd3"
 THEORY_COLOR = "#22262e"
 TEXT_COLOR = "#3d4451"
 HIGHLIGHT_COLOR = "#8e44ad"
+BAND_OUTER = "#dcebf2"
+BAND_INNER = "#b9d8e6"
+GRID_COLOR = "#e4e1d9"
+WALK_W = 720
+WALK_H = 380
+WALK_PATHS = 20
+WALK_START = 100.0
+WALK_UP = 1.04
 TRAIL_HOLD = 60
 
 board = GaltonBoard(rows=DEFAULT_ROWS, p_right=DEFAULT_BIAS / 100)
 canvas = document.getElementById("board")
 ctx = canvas.getContext("2d")
+walk_canvas = document.getElementById("walk")
+wctx = walk_canvas.getContext("2d")
 state = {"running": False, "scheduled": False, "frame": 0, "speed": DEFAULT_SPEED, "featured": None, "trail": [], "hold": 0}
 
 
@@ -34,6 +44,117 @@ def setup_canvas():
     canvas.width = int(W * dpr)
     canvas.height = int(H * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    walk_canvas.width = int(WALK_W * dpr)
+    walk_canvas.height = int(WALK_H * dpr)
+    wctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+
+
+def nice_step(span):
+    raw = span / 5
+    for step in (0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100):
+        if step >= raw:
+            return step
+    return 200
+
+
+def new_paths():
+    state["paths"] = board.walk_paths(WALK_PATHS, WALK_START, WALK_UP)
+
+
+def draw_walk():
+    n = board.rows
+    paths = state["paths"]
+    left, right, top, bottom = 64, 20, 20, 46
+    plot_w = WALK_W - left - right
+    plot_h = WALK_H - top - bottom
+    bands = {z: [board.walk_band(t, z, WALK_START, WALK_UP) for t in range(n + 1)] for z in (-2, -1, 0, 1, 2)}
+    low = min(min(bands[-2]), min(min(path) for path in paths))
+    high = max(max(bands[2]), max(max(path) for path in paths))
+    pad = (high - low) * 0.06
+    low, high = low - pad, high + pad
+
+    def px(t):
+        return left + t / n * plot_w
+
+    def py(price):
+        return top + (high - price) / (high - low) * plot_h
+
+    wctx.clearRect(0, 0, WALK_W, WALK_H)
+    wctx.font = "13px system-ui, sans-serif"
+    wctx.textBaseline = "middle"
+    step = nice_step(high - low)
+    tick = math.ceil(low / step) * step
+    wctx.lineWidth = 1
+    while tick <= high:
+        y = py(tick)
+        wctx.strokeStyle = GRID_COLOR
+        wctx.beginPath()
+        wctx.moveTo(left, y)
+        wctx.lineTo(WALK_W - right, y)
+        wctx.stroke()
+        wctx.fillStyle = TEXT_COLOR
+        wctx.textAlign = "right"
+        label = f"${tick:.0f}" if step >= 1 else f"${tick:.1f}"
+        wctx.fillText(label, left - 8, y)
+        tick += step
+
+    for outer, inner, color in ((-2, 2, BAND_OUTER), (-1, 1, BAND_INNER)):
+        wctx.fillStyle = color
+        wctx.beginPath()
+        wctx.moveTo(px(0), py(bands[inner][0]))
+        for t in range(1, n + 1):
+            wctx.lineTo(px(t), py(bands[inner][t]))
+        for t in range(n, -1, -1):
+            wctx.lineTo(px(t), py(bands[outer][t]))
+        wctx.closePath()
+        wctx.fill()
+
+    wctx.strokeStyle = BALL_COLOR
+    wctx.lineWidth = 1.6
+    wctx.globalAlpha = 0.75
+    for path in paths:
+        wctx.beginPath()
+        wctx.moveTo(px(0), py(path[0]))
+        for t in range(1, n + 1):
+            wctx.lineTo(px(t), py(path[t]))
+        wctx.stroke()
+    wctx.globalAlpha = 1
+    wctx.fillStyle = BALL_COLOR
+    wctx.beginPath()
+    for path in paths:
+        x, y = px(n), py(path[-1])
+        wctx.moveTo(x + 3, y)
+        wctx.arc(x, y, 3, 0, 2 * math.pi)
+    wctx.fill()
+
+    wctx.strokeStyle = THEORY_COLOR
+    wctx.lineWidth = 2.5
+    wctx.beginPath()
+    wctx.moveTo(px(0), py(bands[0][0]))
+    for t in range(1, n + 1):
+        wctx.lineTo(px(t), py(bands[0][t]))
+    wctx.stroke()
+
+    wctx.fillStyle = TEXT_COLOR
+    wctx.textAlign = "center"
+    every = 1 if n <= 12 else 2
+    for t in range(0, n + 1, every):
+        wctx.fillText(str(t), px(t), WALK_H - bottom + 16)
+    wctx.fillText("Step (each peg row is one price move)", left + plot_w / 2, WALK_H - 10)
+
+    items = ((BAND_INNER, "within 1 standard deviation"), (BAND_OUTER, "within 2 standard deviations"), (THEORY_COLOR, "center path"), (BALL_COLOR, f"{WALK_PATHS} sample paths"))
+    wctx.textAlign = "left"
+    x, y = left + 10, top + 14
+    wctx.fillStyle = "#fbfaf7"
+    wctx.globalAlpha = 0.88
+    wctx.fillRect(x - 6, y - 12, 226, 20 * len(items) + 6)
+    wctx.globalAlpha = 1
+    for color, text in items:
+        wctx.fillStyle = color
+        wctx.fillRect(x, y - 5, 14, 10)
+        wctx.fillStyle = TEXT_COLOR
+        wctx.fillText(text, x + 20, y)
+        y += 20
 
 
 def layout():
@@ -336,6 +457,12 @@ def on_reset(event):
     draw()
 
 
+@when("click", "#new-paths")
+def on_new_paths(event):
+    new_paths()
+    draw_walk()
+
+
 @when("click", "#instant")
 def on_instant(event):
     board.drop_instantly(1000)
@@ -350,6 +477,8 @@ def on_rows(event):
         board.reset()
         clear_highlight()
         state["frame"] = 0
+        new_paths()
+        draw_walk()
     sync_settings()
     draw()
 
@@ -365,13 +494,18 @@ def on_bias(event):
     board.p_right = int(document.getElementById("bias").value) / 100
     sync_settings()
     draw()
+    new_paths()
+    draw_walk()
 
 
 setup_canvas()
 sync_buttons()
 sync_settings()
 draw()
+new_paths()
+draw_walk()
 document.getElementById("loading").classList.add("hidden")
 document.getElementById("controls").classList.remove("hidden")
 document.getElementById("settings").classList.remove("hidden")
 document.getElementById("stats").classList.remove("hidden")
+document.getElementById("walk-panel").classList.remove("hidden")

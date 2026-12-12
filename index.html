@@ -51,6 +51,25 @@
       <div id="loading" class="loading">Loading Python&hellip;</div>
     </div>
 
+    <section id="walk-panel" class="panel hidden">
+      <div class="panel-head">
+        <h2>Random Walk: From Pegs to Prices</h2>
+        <button id="new-paths">New paths</button>
+      </div>
+      <p class="explain">
+        Each path below is one pretend ball. A bounce right is a price tick up (&times;1.04) and a bounce left is a tick down (&divide;1.04), starting at $100.
+        Most paths end near where they started and a few wander far, the same way balls spread across the bins.
+        This is the idea behind the binomial option-pricing model, and with many tiny steps it becomes the geometric Brownian motion used in Black&ndash;Scholes.
+        The Bias slider works like drift: above 50%, prices tend to rise.
+      </p>
+      <p class="explain caveat">
+        Caveat: real prices are not fair coin flips. They jump on news, calm and volatile periods cluster together, and extreme moves happen more often than this model predicts.
+      </p>
+      <div class="stage">
+        <canvas id="walk" width="720" height="380"></canvas>
+      </div>
+    </section>
+
     <footer>Written in Python, running in your browser with PyScript.</footer>
   </main>
 

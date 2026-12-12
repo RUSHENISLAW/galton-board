@@ -160,6 +160,40 @@ canvas {
   display: none;
 }
 
+.panel {
+  margin-top: 32px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+}
+
+.explain {
+  margin: 0 0 10px;
+  color: #3d4451;
+  line-height: 1.5;
+}
+
+.explain.caveat {
+  color: #5b6170;
+  font-size: 0.9rem;
+  margin-bottom: 14px;
+}
+
+#walk {
+  aspect-ratio: 720 / 380;
+}
+
 footer {
   margin-top: 16px;
   color: #9aa0ab;
