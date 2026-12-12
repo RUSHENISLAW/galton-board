@@ -59,6 +59,12 @@ Result: The stats change had been committed and pushed. The site was showing a c
 
 Change made: Added a "Drop 1,000 instantly" button. It runs 1,000 balls through the same coin-flip rules without animating them, so the histogram, theory curve and stats update immediately. It works while the animation is running or paused, and can be clicked repeatedly.
 
+### Prompt 7: Highlighted ball with a trail
+
+> highlight one ball's path in a different color, leaving a trail.
+
+Change made: One ball at a time is now drawn larger in purple and leaves a purple trail showing each left or right bounce on its way down. When it lands, its full path stays on screen for about a second, then the next new ball becomes the highlighted one. Added it to the legend. Reset and changing the number of rows clear the trail.
+
 ## Setup help (no code changes)
 
 These messages were about creating the GitHub repo, unzipping the project and pushing with Git Bash. They did not change the code.

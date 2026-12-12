@@ -20,11 +20,13 @@ BAR_COLOR = "#2e86ab"
 LINE_COLOR = "#c9ccd3"
 THEORY_COLOR = "#22262e"
 TEXT_COLOR = "#3d4451"
+HIGHLIGHT_COLOR = "#8e44ad"
+TRAIL_HOLD = 60
 
 board = GaltonBoard(rows=DEFAULT_ROWS, p_right=DEFAULT_BIAS / 100)
 canvas = document.getElementById("board")
 ctx = canvas.getContext("2d")
-state = {"running": False, "scheduled": False, "frame": 0, "speed": DEFAULT_SPEED}
+state = {"running": False, "scheduled": False, "frame": 0, "speed": DEFAULT_SPEED, "featured": None, "trail": [], "hold": 0}
 
 
 def setup_canvas():
@@ -173,6 +175,54 @@ def draw_legend():
     ctx.stroke()
     ctx.fillStyle = TEXT_COLOR
     ctx.fillText("Theory (binomial)", x + 22, y + 24)
+    ctx.fillStyle = HIGHLIGHT_COLOR
+    ctx.beginPath()
+    ctx.moveTo(x + 13, y + 48)
+    ctx.arc(x + 7, y + 48, 6, 0, 2 * math.pi)
+    ctx.fill()
+    ctx.fillStyle = TEXT_COLOR
+    ctx.fillText("Highlighted ball and its path", x + 22, y + 48)
+
+
+def clear_highlight():
+    state["featured"] = None
+    state["trail"] = []
+    state["hold"] = 0
+
+
+def record_trail(finished):
+    ball = state["featured"]
+    if ball is None:
+        if state["hold"] > 0:
+            state["hold"] -= 1
+            if state["hold"] == 0:
+                state["trail"] = []
+        return
+    dx, dy, bins_top = layout()
+    unit = bar_unit(bins_top)
+    if ball in finished:
+        _, ball_r = radii(dx)
+        k = ball.bin
+        state["trail"].append((peg_x(board.rows, k, dx), FLOOR - (board.bins[k] - 1) * unit - ball_r))
+        state["featured"] = None
+        state["hold"] = TRAIL_HOLD
+    else:
+        state["trail"].append(ball_xy(ball, dx, dy, bins_top, unit))
+
+
+def draw_trail():
+    trail = state["trail"]
+    if len(trail) < 2:
+        return
+    ctx.strokeStyle = HIGHLIGHT_COLOR
+    ctx.lineWidth = 2.5
+    ctx.globalAlpha = 0.85
+    ctx.beginPath()
+    ctx.moveTo(*trail[0])
+    for x, y in trail[1:]:
+        ctx.lineTo(x, y)
+    ctx.stroke()
+    ctx.globalAlpha = 1
 
 
 def draw_balls(dx, dy, bins_top, unit):
@@ -180,10 +230,24 @@ def draw_balls(dx, dy, bins_top, unit):
     ctx.fillStyle = BALL_COLOR
     ctx.beginPath()
     for ball in board.balls:
+        if ball is state["featured"]:
+            continue
         x, y = ball_xy(ball, dx, dy, bins_top, unit)
         ctx.moveTo(x + ball_r, y)
         ctx.arc(x, y, ball_r, 0, 2 * math.pi)
     ctx.fill()
+    featured = state["featured"]
+    if featured is not None and featured in board.balls:
+        x, y = ball_xy(featured, dx, dy, bins_top, unit)
+        r = ball_r * 1.3
+        ctx.fillStyle = HIGHLIGHT_COLOR
+        ctx.strokeStyle = "#ffffff"
+        ctx.lineWidth = 2
+        ctx.beginPath()
+        ctx.moveTo(x + r, y)
+        ctx.arc(x, y, r, 0, 2 * math.pi)
+        ctx.fill()
+        ctx.stroke()
 
 
 def draw():
@@ -194,6 +258,7 @@ def draw():
     draw_pegs(dx, dy)
     draw_bins(dx, bins_top, unit)
     draw_theory(dx, unit)
+    draw_trail()
     draw_balls(dx, dy, bins_top, unit)
     draw_legend()
     update_stats()
@@ -233,8 +298,12 @@ def tick(timestamp):
         return
     state["frame"] += 1
     if (state["frame"] - 1) % spawn_every() == 0:
-        board.spawn()
-    board.update(step_size())
+        ball = board.spawn()
+        if state["featured"] is None and state["hold"] == 0:
+            state["featured"] = ball
+            state["trail"] = []
+    finished = board.update(step_size())
+    record_trail(finished)
     draw()
     window.requestAnimationFrame(tick_proxy)
 
@@ -262,6 +331,7 @@ def on_reset(event):
     state["running"] = False
     state["frame"] = 0
     board.reset()
+    clear_highlight()
     sync_buttons()
     draw()
 
@@ -278,6 +348,7 @@ def on_rows(event):
     if rows != board.rows:
         board.rows = rows
         board.reset()
+        clear_highlight()
         state["frame"] = 0
     sync_settings()
     draw()
