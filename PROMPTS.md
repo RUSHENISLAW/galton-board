@@ -93,6 +93,12 @@ Change made: Balls now make a soft click when they hit pegs, at slightly varied 
 
 Change made: Added a "Dark mode / Light mode" button in the top-right corner. It switches the page and both canvases (the board and the random walk chart) to a dark color scheme, with brighter bars, pegs and lines so everything stays readable. The choice is saved in the browser and remembered on the next visit. On a first visit, the page follows the computer's own light or dark setting.
 
+### Prompt 12: README
+
+> Write a README.md that fully describes the project.
+
+Change made: Added README.md. It covers what a Galton board is, every feature and control, the math behind the theory curve, stats and random-walk bands (with caveats), the technology (Python running in the browser with PyScript), what each file does, how to run it locally, and how the project was built with AI prompts.
+
 ## Setup help (no code changes)
 
 These messages were about creating the GitHub repo, unzipping the project and pushing with Git Bash. They did not change the code.
