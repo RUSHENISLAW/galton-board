@@ -1,0 +1,4 @@
+name = "Galton Board"
+
+[files]
+"./galton.py" = "./galton.py"

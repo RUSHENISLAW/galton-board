@@ -1,0 +1,52 @@
+import random
+
+
+class Ball:
+    def __init__(self, rows, p_right, rng):
+        self.choices = [1 if rng.random() < p_right else 0 for _ in range(rows)]
+        self.phase = -1
+        self.t = 0.0
+
+    @property
+    def bin(self):
+        return sum(self.choices)
+
+    def column(self, phase):
+        return sum(self.choices[:max(phase, 0)])
+
+
+class GaltonBoard:
+    def __init__(self, rows=12, p_right=0.5, seed=None):
+        self.rows = rows
+        self.p_right = p_right
+        self.rng = random.Random(seed)
+        self.reset()
+
+    def reset(self):
+        self.bins = [0] * (self.rows + 1)
+        self.balls = []
+        self.dropped = 0
+
+    @property
+    def landed(self):
+        return sum(self.bins)
+
+    def spawn(self):
+        ball = Ball(self.rows, self.p_right, self.rng)
+        self.balls.append(ball)
+        self.dropped += 1
+        return ball
+
+    def update(self, dt):
+        finished = []
+        for ball in self.balls:
+            ball.t += dt
+            while ball.t >= 1.0 and ball.phase <= self.rows:
+                ball.t -= 1.0
+                ball.phase += 1
+            if ball.phase > self.rows:
+                finished.append(ball)
+        for ball in finished:
+            self.balls.remove(ball)
+            self.bins[ball.bin] += 1
+        return finished

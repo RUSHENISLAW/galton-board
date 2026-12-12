@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galton Board</title>
+  <link rel="stylesheet" href="https://pyscript.net/releases/2025.10.3/core.css">
+  <script type="module" src="https://pyscript.net/releases/2025.10.3/core.js"></script>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Galton Board</h1>
+      <p class="tagline">Every ball flips a coin at each peg. Watch randomness pile up into a bell curve.</p>
+    </header>
+
+    <div id="controls" class="controls hidden">
+      <button id="start">Start</button>
+      <button id="pause">Pause</button>
+      <button id="reset">Reset</button>
+      <span id="count" class="count"></span>
+    </div>
+
+    <div class="stage">
+      <canvas id="board" width="720" height="820"></canvas>
+      <div id="loading" class="loading">Loading Python&hellip;</div>
+    </div>
+
+    <footer>Written in Python, running in your browser with PyScript.</footer>
+  </main>
+
+  <script type="py" src="./main.py" config="./pyscript.toml"></script>
+</body>
+</html>
