@@ -17,6 +17,9 @@ DEFAULT_BIAS = 50
 PEG_COLOR = "#3d4451"
 BALL_COLOR = "#e4572e"
 BAR_COLOR = "#2e86ab"
+BAR_LOW = (168, 210, 228)
+BAR_HIGH = (20, 61, 89)
+BOARD_BG = "#fbfaf7"
 LINE_COLOR = "#c9ccd3"
 THEORY_COLOR = "#22262e"
 TEXT_COLOR = "#3d4451"
@@ -250,14 +253,46 @@ def draw_bins(dx, bins_top, unit):
     ctx.moveTo(peg_x(n, -0.5, dx), FLOOR)
     ctx.lineTo(peg_x(n, n + 0.5, dx), FLOOR)
     ctx.stroke()
-    ctx.fillStyle = BAR_COLOR
     gap = min(3.0, dx * 0.08)
+    peak = max(board.bins)
     for k, count in enumerate(board.bins):
         if count == 0:
             continue
         height = count * unit
         left = peg_x(n, k - 0.5, dx) + gap
+        ctx.fillStyle = bar_color(count / peak)
         ctx.fillRect(left, FLOOR - height, dx - 2 * gap, height)
+
+
+def bar_color(share):
+    r, g, b = (round(lo + (hi - lo) * share) for lo, hi in zip(BAR_LOW, BAR_HIGH))
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
+def count_label(count, dx):
+    if count >= 1000 and dx < 44:
+        return f"{count / 1000:.1f}k"
+    return f"{count:,}"
+
+
+def draw_counts(dx, unit):
+    n = board.rows
+    size = max(9, min(12, round(dx * 0.34)))
+    ctx.font = f"600 {size}px system-ui, sans-serif"
+    ctx.textAlign = "center"
+    ctx.textBaseline = "bottom"
+    ctx.lineWidth = 3
+    ctx.strokeStyle = BOARD_BG
+    ctx.fillStyle = TEXT_COLOR
+    for k, count in enumerate(board.bins):
+        if count == 0:
+            continue
+        x = peg_x(n, k, dx)
+        y = FLOOR - count * unit - 4
+        label = count_label(count, dx)
+        ctx.strokeText(label, x, y)
+        ctx.fillText(label, x, y)
+    ctx.textAlign = "left"
 
 
 def draw_theory(dx, unit):
@@ -284,8 +319,11 @@ def draw_legend():
     x, y = MARGIN, 22
     ctx.font = "14px system-ui, sans-serif"
     ctx.textBaseline = "middle"
-    ctx.fillStyle = BAR_COLOR
-    ctx.fillRect(x, y - 6, 14, 12)
+    ctx.textAlign = "left"
+    ctx.fillStyle = bar_color(0.35)
+    ctx.fillRect(x, y - 6, 7, 12)
+    ctx.fillStyle = bar_color(1)
+    ctx.fillRect(x + 7, y - 6, 7, 12)
     ctx.fillStyle = TEXT_COLOR
     ctx.fillText("Simulation", x + 22, y)
     ctx.strokeStyle = THEORY_COLOR
@@ -379,6 +417,7 @@ def draw():
     draw_pegs(dx, dy)
     draw_bins(dx, bins_top, unit)
     draw_theory(dx, unit)
+    draw_counts(dx, unit)
     draw_trail()
     draw_balls(dx, dy, bins_top, unit)
     draw_legend()

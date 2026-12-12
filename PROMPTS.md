@@ -71,6 +71,12 @@ Change made: One ball at a time is now drawn larger in purple and leaves a purpl
 
 Change made: Added a "Random Walk: From Pegs to Prices" panel under the board. Each of 20 sample paths is one pretend ball: a bounce right multiplies the price by 1.04 and a bounce left divides it by 1.04, starting at $100. Shaded bands show where theory says paths should fall (within 1 and 2 standard deviations), and a dark line shows the center path. The chart follows the Rows and Bias sliders (bias acts like drift), and a "New paths" button draws a fresh set. A short explanation connects it to the binomial option-pricing model and Black–Scholes, with a caveat about where real prices differ.
 
+### Prompt 9: Bin counts and gradient colors
+
+> Show the count above each bin and color the bins on a gradient by height
+
+Change made: Each bin now shows how many balls it holds just above its bar (shortened to "1.2k" style when bins are narrow). Bars are colored on a gradient from pale blue for the shortest to deep navy for the tallest, so the shape of the curve stands out. The legend swatch shows the gradient.
+
 ## Setup help (no code changes)
 
 These messages were about creating the GitHub repo, unzipping the project and pushing with Git Bash. They did not change the code.
