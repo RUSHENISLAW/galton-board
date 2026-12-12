@@ -15,19 +15,40 @@ DEFAULT_ROWS = 12
 DEFAULT_SPEED = 5
 DEFAULT_BIAS = 50
 
-PEG_COLOR = "#3d4451"
-BALL_COLOR = "#e4572e"
-BAR_COLOR = "#2e86ab"
-BAR_LOW = (168, 210, 228)
-BAR_HIGH = (20, 61, 89)
-BOARD_BG = "#fbfaf7"
-LINE_COLOR = "#c9ccd3"
-THEORY_COLOR = "#22262e"
-TEXT_COLOR = "#3d4451"
-HIGHLIGHT_COLOR = "#8e44ad"
-BAND_OUTER = "#dcebf2"
-BAND_INNER = "#b9d8e6"
-GRID_COLOR = "#e4e1d9"
+THEMES = {
+    "light": {
+        "peg": "#3d4451",
+        "ball": "#e4572e",
+        "bg": "#fbfaf7",
+        "line": "#c9ccd3",
+        "theory": "#22262e",
+        "text": "#3d4451",
+        "highlight": "#8e44ad",
+        "outline": "#ffffff",
+        "band_outer": "#dcebf2",
+        "band_inner": "#b9d8e6",
+        "grid": "#e4e1d9",
+        "bar_low": (168, 210, 228),
+        "bar_high": (20, 61, 89),
+    },
+    "dark": {
+        "peg": "#aeb6c4",
+        "ball": "#ff7a50",
+        "bg": "#1a1e24",
+        "line": "#3a414d",
+        "theory": "#f1f3f6",
+        "text": "#c9d0db",
+        "highlight": "#c77dff",
+        "outline": "#1a1e24",
+        "band_outer": "#1d3341",
+        "band_inner": "#285066",
+        "grid": "#2c323c",
+        "bar_low": (42, 82, 108),
+        "bar_high": (128, 204, 238),
+    },
+}
+C = dict(THEMES["light"])
+THEME_KEY = "galton-theme"
 WALK_W = 720
 WALK_H = 380
 WALK_PATHS = 20
@@ -40,7 +61,7 @@ canvas = document.getElementById("board")
 ctx = canvas.getContext("2d")
 walk_canvas = document.getElementById("walk")
 wctx = walk_canvas.getContext("2d")
-state = {"running": False, "scheduled": False, "frame": 0, "speed": DEFAULT_SPEED, "featured": None, "trail": [], "hold": 0, "sound": True, "audio": None, "hits_seen": 0, "last_click": -99, "last_thunk": -99}
+state = {"theme": "light", "running": False, "scheduled": False, "frame": 0, "speed": DEFAULT_SPEED, "featured": None, "trail": [], "hold": 0, "sound": True, "audio": None, "hits_seen": 0, "last_click": -99, "last_thunk": -99}
 
 
 def setup_canvas():
@@ -91,18 +112,18 @@ def draw_walk():
     wctx.lineWidth = 1
     while tick <= high:
         y = py(tick)
-        wctx.strokeStyle = GRID_COLOR
+        wctx.strokeStyle = C["grid"]
         wctx.beginPath()
         wctx.moveTo(left, y)
         wctx.lineTo(WALK_W - right, y)
         wctx.stroke()
-        wctx.fillStyle = TEXT_COLOR
+        wctx.fillStyle = C["text"]
         wctx.textAlign = "right"
         label = f"${tick:.0f}" if step >= 1 else f"${tick:.1f}"
         wctx.fillText(label, left - 8, y)
         tick += step
 
-    for outer, inner, color in ((-2, 2, BAND_OUTER), (-1, 1, BAND_INNER)):
+    for outer, inner, color in ((-2, 2, C["band_outer"]), (-1, 1, C["band_inner"])):
         wctx.fillStyle = color
         wctx.beginPath()
         wctx.moveTo(px(0), py(bands[inner][0]))
@@ -113,7 +134,7 @@ def draw_walk():
         wctx.closePath()
         wctx.fill()
 
-    wctx.strokeStyle = BALL_COLOR
+    wctx.strokeStyle = C["ball"]
     wctx.lineWidth = 1.6
     wctx.globalAlpha = 0.75
     for path in paths:
@@ -123,7 +144,7 @@ def draw_walk():
             wctx.lineTo(px(t), py(path[t]))
         wctx.stroke()
     wctx.globalAlpha = 1
-    wctx.fillStyle = BALL_COLOR
+    wctx.fillStyle = C["ball"]
     wctx.beginPath()
     for path in paths:
         x, y = px(n), py(path[-1])
@@ -131,7 +152,7 @@ def draw_walk():
         wctx.arc(x, y, 3, 0, 2 * math.pi)
     wctx.fill()
 
-    wctx.strokeStyle = THEORY_COLOR
+    wctx.strokeStyle = C["theory"]
     wctx.lineWidth = 2.5
     wctx.beginPath()
     wctx.moveTo(px(0), py(bands[0][0]))
@@ -139,24 +160,24 @@ def draw_walk():
         wctx.lineTo(px(t), py(bands[0][t]))
     wctx.stroke()
 
-    wctx.fillStyle = TEXT_COLOR
+    wctx.fillStyle = C["text"]
     wctx.textAlign = "center"
     every = 1 if n <= 12 else 2
     for t in range(0, n + 1, every):
         wctx.fillText(str(t), px(t), WALK_H - bottom + 16)
     wctx.fillText("Step (each peg row is one price move)", left + plot_w / 2, WALK_H - 10)
 
-    items = ((BAND_INNER, "within 1 standard deviation"), (BAND_OUTER, "within 2 standard deviations"), (THEORY_COLOR, "center path"), (BALL_COLOR, f"{WALK_PATHS} sample paths"))
+    items = ((C["band_inner"], "within 1 standard deviation"), (C["band_outer"], "within 2 standard deviations"), (C["theory"], "center path"), (C["ball"], f"{WALK_PATHS} sample paths"))
     wctx.textAlign = "left"
     x, y = left + 10, top + 14
-    wctx.fillStyle = "#fbfaf7"
+    wctx.fillStyle = C["bg"]
     wctx.globalAlpha = 0.88
     wctx.fillRect(x - 6, y - 12, 226, 20 * len(items) + 6)
     wctx.globalAlpha = 1
     for color, text in items:
         wctx.fillStyle = color
         wctx.fillRect(x, y - 5, 14, 10)
-        wctx.fillStyle = TEXT_COLOR
+        wctx.fillStyle = C["text"]
         wctx.fillText(text, x + 20, y)
         y += 20
 
@@ -219,7 +240,7 @@ def ball_xy(ball, dx, dy, bins_top, unit):
 
 
 def draw_funnel():
-    ctx.strokeStyle = PEG_COLOR
+    ctx.strokeStyle = C["peg"]
     ctx.lineWidth = 3
     ctx.beginPath()
     ctx.moveTo(W / 2 - 45, 4)
@@ -231,7 +252,7 @@ def draw_funnel():
 
 def draw_pegs(dx, dy):
     peg_r, _ = radii(dx)
-    ctx.fillStyle = PEG_COLOR
+    ctx.fillStyle = C["peg"]
     ctx.beginPath()
     for r in range(board.rows):
         y = peg_y(r, dy)
@@ -244,7 +265,7 @@ def draw_pegs(dx, dy):
 
 def draw_bins(dx, bins_top, unit):
     n = board.rows
-    ctx.strokeStyle = LINE_COLOR
+    ctx.strokeStyle = C["line"]
     ctx.lineWidth = 1.5
     ctx.beginPath()
     for k in range(n + 2):
@@ -266,7 +287,7 @@ def draw_bins(dx, bins_top, unit):
 
 
 def bar_color(share):
-    r, g, b = (round(lo + (hi - lo) * share) for lo, hi in zip(BAR_LOW, BAR_HIGH))
+    r, g, b = (round(lo + (hi - lo) * share) for lo, hi in zip(C["bar_low"], C["bar_high"]))
     return f"#{r:02x}{g:02x}{b:02x}"
 
 
@@ -283,8 +304,8 @@ def draw_counts(dx, unit):
     ctx.textAlign = "center"
     ctx.textBaseline = "bottom"
     ctx.lineWidth = 3
-    ctx.strokeStyle = BOARD_BG
-    ctx.fillStyle = TEXT_COLOR
+    ctx.strokeStyle = C["bg"]
+    ctx.fillStyle = C["text"]
     for k, count in enumerate(board.bins):
         if count == 0:
             continue
@@ -301,14 +322,14 @@ def draw_theory(dx, unit):
         return
     n = board.rows
     points = [(peg_x(n, k, dx), FLOOR - count * unit) for k, count in enumerate(board.expected_counts())]
-    ctx.strokeStyle = THEORY_COLOR
+    ctx.strokeStyle = C["theory"]
     ctx.lineWidth = 2.5
     ctx.beginPath()
     ctx.moveTo(*points[0])
     for x, y in points[1:]:
         ctx.lineTo(x, y)
     ctx.stroke()
-    ctx.fillStyle = THEORY_COLOR
+    ctx.fillStyle = C["theory"]
     ctx.beginPath()
     for x, y in points:
         ctx.moveTo(x + 3.5, y)
@@ -325,22 +346,22 @@ def draw_legend():
     ctx.fillRect(x, y - 6, 7, 12)
     ctx.fillStyle = bar_color(1)
     ctx.fillRect(x + 7, y - 6, 7, 12)
-    ctx.fillStyle = TEXT_COLOR
+    ctx.fillStyle = C["text"]
     ctx.fillText("Simulation", x + 22, y)
-    ctx.strokeStyle = THEORY_COLOR
+    ctx.strokeStyle = C["theory"]
     ctx.lineWidth = 2.5
     ctx.beginPath()
     ctx.moveTo(x, y + 24)
     ctx.lineTo(x + 14, y + 24)
     ctx.stroke()
-    ctx.fillStyle = TEXT_COLOR
+    ctx.fillStyle = C["text"]
     ctx.fillText("Theory (binomial)", x + 22, y + 24)
-    ctx.fillStyle = HIGHLIGHT_COLOR
+    ctx.fillStyle = C["highlight"]
     ctx.beginPath()
     ctx.moveTo(x + 13, y + 48)
     ctx.arc(x + 7, y + 48, 6, 0, 2 * math.pi)
     ctx.fill()
-    ctx.fillStyle = TEXT_COLOR
+    ctx.fillStyle = C["text"]
     ctx.fillText("Highlighted ball and its path", x + 22, y + 48)
 
 
@@ -374,7 +395,7 @@ def draw_trail():
     trail = state["trail"]
     if len(trail) < 2:
         return
-    ctx.strokeStyle = HIGHLIGHT_COLOR
+    ctx.strokeStyle = C["highlight"]
     ctx.lineWidth = 2.5
     ctx.globalAlpha = 0.85
     ctx.beginPath()
@@ -387,7 +408,7 @@ def draw_trail():
 
 def draw_balls(dx, dy, bins_top, unit):
     _, ball_r = radii(dx)
-    ctx.fillStyle = BALL_COLOR
+    ctx.fillStyle = C["ball"]
     ctx.beginPath()
     for ball in board.balls:
         if ball is state["featured"]:
@@ -400,8 +421,8 @@ def draw_balls(dx, dy, bins_top, unit):
     if featured is not None and featured in board.balls:
         x, y = ball_xy(featured, dx, dy, bins_top, unit)
         r = ball_r * 1.3
-        ctx.fillStyle = HIGHLIGHT_COLOR
-        ctx.strokeStyle = "#ffffff"
+        ctx.fillStyle = C["highlight"]
+        ctx.strokeStyle = C["outline"]
         ctx.lineWidth = 2
         ctx.beginPath()
         ctx.moveTo(x + r, y)
@@ -501,6 +522,36 @@ def sync_sound():
     document.getElementById("sound").innerText = "Sound: On" if state["sound"] else "Sound: Off"
 
 
+def load_theme():
+    try:
+        saved = window.localStorage.getItem(THEME_KEY)
+    except Exception:
+        saved = None
+    if saved in THEMES:
+        return saved
+    try:
+        if window.matchMedia("(prefers-color-scheme: dark)").matches:
+            return "dark"
+    except Exception:
+        pass
+    return "light"
+
+
+def apply_theme(name, save=False):
+    state["theme"] = name
+    C.update(THEMES[name])
+    if name == "dark":
+        document.body.classList.add("dark")
+    else:
+        document.body.classList.remove("dark")
+    document.getElementById("theme").innerText = "Light mode" if name == "dark" else "Dark mode"
+    if save:
+        try:
+            window.localStorage.setItem(THEME_KEY, name)
+        except Exception:
+            pass
+
+
 def tick(timestamp):
     if not state["running"]:
         state["scheduled"] = False
@@ -547,6 +598,13 @@ def on_reset(event):
     state.update(hits_seen=0, last_click=-99, last_thunk=-99)
     sync_buttons()
     draw()
+
+
+@when("click", "#theme")
+def on_theme(event):
+    apply_theme("light" if state["theme"] == "dark" else "dark", save=True)
+    draw()
+    draw_walk()
 
 
 @when("click", "#sound")
@@ -600,6 +658,7 @@ def on_bias(event):
 
 
 setup_canvas()
+apply_theme(load_theme())
 sync_buttons()
 sync_sound()
 sync_settings()
@@ -608,6 +667,7 @@ new_paths()
 draw_walk()
 document.getElementById("loading").classList.add("hidden")
 document.getElementById("controls").classList.remove("hidden")
+document.getElementById("theme").classList.remove("hidden")
 document.getElementById("settings").classList.remove("hidden")
 document.getElementById("stats").classList.remove("hidden")
 document.getElementById("walk-panel").classList.remove("hidden")

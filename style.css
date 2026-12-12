@@ -3,16 +3,56 @@
 }
 
 body {
+  --bg: #f3f1ec;
+  --panel: #fbfaf7;
+  --border: #ddd9cf;
+  --text: #22262e;
+  --soft: #3d4451;
+  --muted: #5b6170;
+  --faint: #9aa0ab;
+  --button-bg: #22262e;
+  --button-hover: #3d4451;
+  --button-text: #ffffff;
+  --ghost-hover: #e8e5dd;
+  --accent: #2e86ab;
+  --accent-hover: #246d8c;
+  --disabled-border: #c9ccd3;
   margin: 0;
-  background: #f3f1ec;
-  color: #22262e;
+  background: var(--bg);
+  color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  transition: background 0.2s, color 0.2s;
+}
+
+body.dark {
+  --bg: #111419;
+  --panel: #1a1e24;
+  --border: #2c323c;
+  --text: #eef1f5;
+  --soft: #c9d0db;
+  --muted: #98a2b3;
+  --faint: #6b7483;
+  --button-bg: #e6e9ee;
+  --button-hover: #c9d0db;
+  --button-text: #111419;
+  --ghost-hover: #252a32;
+  --accent: #3fa7d6;
+  --accent-hover: #2f8fbb;
+  --disabled-border: #3a414d;
+  color-scheme: dark;
 }
 
 main {
   max-width: 760px;
   margin: 0 auto;
   padding: 28px 20px 40px;
+}
+
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 h1 {
@@ -23,7 +63,7 @@ h1 {
 
 .tagline {
   margin: 0 0 20px;
-  color: #5b6170;
+  color: var(--muted);
 }
 
 .controls {
@@ -36,41 +76,43 @@ h1 {
 
 button {
   padding: 8px 18px;
-  border: 1px solid #22262e;
+  border: 1px solid var(--button-bg);
   border-radius: 6px;
-  background: #22262e;
-  color: #fff;
+  background: var(--button-bg);
+  color: var(--button-text);
   font-size: 0.95rem;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 button:hover:not(:disabled) {
-  background: #3d4451;
+  background: var(--button-hover);
 }
 
 button.ghost {
   background: transparent;
-  color: #22262e;
+  color: var(--text);
 }
 
-button.ghost:hover {
-  background: #e8e5dd;
+button.ghost:hover:not(:disabled) {
+  background: var(--ghost-hover);
 }
 
 button.accent {
   margin-left: auto;
-  background: #2e86ab;
-  border-color: #2e86ab;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
 }
 
-button.accent:hover {
-  background: #246d8c;
+button.accent:hover:not(:disabled) {
+  background: var(--accent-hover);
 }
 
 button:disabled {
   background: transparent;
-  color: #9aa0ab;
-  border-color: #c9ccd3;
+  color: var(--faint);
+  border-color: var(--disabled-border);
   cursor: default;
 }
 
@@ -86,13 +128,13 @@ button:disabled {
   flex-direction: column;
   gap: 2px;
   padding: 10px 14px;
-  background: #fbfaf7;
-  border: 1px solid #ddd9cf;
+  background: var(--panel);
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 
 .stat-label {
-  color: #5b6170;
+  color: var(--muted);
   font-size: 0.8rem;
 }
 
@@ -103,7 +145,7 @@ button:disabled {
 }
 
 .stat-sub {
-  color: #5b6170;
+  color: var(--muted);
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
@@ -113,7 +155,7 @@ button:disabled {
   flex-wrap: wrap;
   gap: 10px 28px;
   margin-bottom: 14px;
-  color: #3d4451;
+  color: var(--soft);
   font-size: 0.95rem;
 }
 
@@ -125,7 +167,7 @@ button:disabled {
 
 .settings input[type="range"] {
   width: 160px;
-  accent-color: #2e86ab;
+  accent-color: var(--accent);
 }
 
 .value {
@@ -140,8 +182,8 @@ button:disabled {
 
 .stage {
   position: relative;
-  background: #fbfaf7;
-  border: 1px solid #ddd9cf;
+  background: var(--panel);
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px;
 }
@@ -161,7 +203,7 @@ canvas {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #5b6170;
+  color: var(--muted);
   font-size: 1.1rem;
 }
 
@@ -189,12 +231,12 @@ h2 {
 
 .explain {
   margin: 0 0 10px;
-  color: #3d4451;
+  color: var(--soft);
   line-height: 1.5;
 }
 
 .explain.caveat {
-  color: #5b6170;
+  color: var(--muted);
   font-size: 0.9rem;
   margin-bottom: 14px;
 }
@@ -205,7 +247,7 @@ h2 {
 
 footer {
   margin-top: 16px;
-  color: #9aa0ab;
+  color: var(--faint);
   font-size: 0.85rem;
   text-align: center;
 }

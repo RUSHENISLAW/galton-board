@@ -87,6 +87,12 @@ The AI then offered four options (dark mode, PNG/CSV export, a prediction game, 
 
 Change made: Balls now make a soft click when they hit pegs, at slightly varied pitches, and a low thunk when they land in a bin. Clicks are capped at about 20 per second so many balls at once still sound pleasant rather than like a buzz. Sound starts when Start is pressed, since browsers only allow audio after a click. A "Sound: On / Off" button mutes and unmutes it.
 
+### Prompt 11: Dark mode toggle
+
+> dark mode toggle
+
+Change made: Added a "Dark mode / Light mode" button in the top-right corner. It switches the page and both canvases (the board and the random walk chart) to a dark color scheme, with brighter bars, pegs and lines so everything stays readable. The choice is saved in the browser and remembered on the next visit. On a first visit, the page follows the computer's own light or dark setting.
+
 ## Setup help (no code changes)
 
 These messages were about creating the GitHub repo, unzipping the project and pushing with Git Bash. They did not change the code.
