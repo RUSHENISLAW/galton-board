@@ -266,6 +266,12 @@ def on_reset(event):
     draw()
 
 
+@when("click", "#instant")
+def on_instant(event):
+    board.drop_instantly(1000)
+    draw()
+
+
 @when("input", "#rows")
 def on_rows(event):
     rows = int(document.getElementById("rows").value)

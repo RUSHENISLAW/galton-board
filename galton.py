@@ -57,6 +57,12 @@ class GaltonBoard:
     def theory_sd(self):
         return math.sqrt(self.rows * self.p_right * (1 - self.p_right))
 
+    def drop_instantly(self, count):
+        for _ in range(count):
+            k = sum(1 for _ in range(self.rows) if self.rng.random() < self.p_right)
+            self.bins[k] += 1
+        self.dropped += count
+
     def spawn(self):
         ball = Ball(self.rows, self.p_right, self.rng)
         self.balls.append(ball)

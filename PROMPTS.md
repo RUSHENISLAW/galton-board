@@ -47,6 +47,18 @@ Change made: Added a stats panel above the board that updates as balls land. It 
 
 Result: The theory curve code was in the project and already pushed. GitHub Pages takes a minute or two to update and the browser was showing a cached copy, so a hard refresh (Ctrl+Shift+R) shows it.
 
+### Checking the stats (no code change)
+
+> can you check dont think it worked the previous one
+
+Result: The stats change had been committed and pushed. The site was showing a cached copy, so a hard refresh (Ctrl+Shift+R) after a couple of minutes shows it.
+
+### Prompt 6: Drop 1,000 instantly
+
+> add a 'drop 1000 instantly' button that skips the animation
+
+Change made: Added a "Drop 1,000 instantly" button. It runs 1,000 balls through the same coin-flip rules without animating them, so the histogram, theory curve and stats update immediately. It works while the animation is running or paused, and can be clicked repeatedly.
+
 ## Setup help (no code changes)
 
 These messages were about creating the GitHub repo, unzipping the project and pushing with Git Bash. They did not change the code.

@@ -48,6 +48,16 @@ button:hover:not(:disabled) {
   background: #3d4451;
 }
 
+button.accent {
+  margin-left: auto;
+  background: #2e86ab;
+  border-color: #2e86ab;
+}
+
+button.accent:hover {
+  background: #246d8c;
+}
+
 button:disabled {
   background: transparent;
   color: #9aa0ab;
