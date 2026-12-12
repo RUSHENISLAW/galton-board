@@ -40,6 +40,23 @@ class GaltonBoard:
         total = self.landed
         return [total * prob for prob in self.binomial_probabilities()]
 
+    def sample_mean(self):
+        if self.landed == 0:
+            return None
+        return sum(k * c for k, c in enumerate(self.bins)) / self.landed
+
+    def sample_sd(self):
+        mean = self.sample_mean()
+        if mean is None:
+            return None
+        return math.sqrt(sum((k - mean) ** 2 * c for k, c in enumerate(self.bins)) / self.landed)
+
+    def theory_mean(self):
+        return self.rows * self.p_right
+
+    def theory_sd(self):
+        return math.sqrt(self.rows * self.p_right * (1 - self.p_right))
+
     def spawn(self):
         ball = Ball(self.rows, self.p_right, self.rng)
         self.balls.append(ball)

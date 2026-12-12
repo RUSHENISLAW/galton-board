@@ -35,6 +35,18 @@ Change made: Added a Bias slider (10%–90%) that sets the chance a ball bounces
 
 Change made: Added a dark line over the histogram showing how many balls theory predicts for each bin. It uses the binomial formula C(n, k) · p^k · (1 − p)^(n − k), multiplied by the number of balls that have landed, so it updates with the Rows and Bias sliders. Added a legend labeling the simulation bars and the theory line.
 
+### Prompt 5: Live stats
+
+> add live stats: balls dropped, the average bin, and the SD, each shown next to its theoretical value
+
+Change made: Added a stats panel above the board that updates as balls land. It shows the number of balls dropped (with how many have landed and how many are still in the air), the average bin next to its theoretical value n·p, and the standard deviation next to its theoretical value √(n·p·(1 − p)). The theory values update when the Rows or Bias slider moves.
+
+### Checking the curve (no code change)
+
+> wait can you check if the theorical binomial curve is there im not sure if it is
+
+Result: The theory curve code was in the project and already pushed. GitHub Pages takes a minute or two to update and the browser was showing a cached copy, so a hard refresh (Ctrl+Shift+R) shows it.
+
 ## Setup help (no code changes)
 
 These messages were about creating the GitHub repo, unzipping the project and pushing with Git Bash. They did not change the code.

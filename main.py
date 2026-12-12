@@ -196,7 +196,20 @@ def draw():
     draw_theory(dx, unit)
     draw_balls(dx, dy, bins_top, unit)
     draw_legend()
-    document.getElementById("count").innerText = f"Balls dropped: {board.dropped}   Landed: {board.landed}"
+    update_stats()
+
+
+def fmt(value):
+    return "–" if value is None else f"{value:.2f}"
+
+
+def update_stats():
+    document.getElementById("stat-dropped").innerText = f"{board.dropped:,}"
+    document.getElementById("stat-landed").innerText = f"{board.landed:,} landed, {len(board.balls)} in the air"
+    document.getElementById("stat-mean").innerText = fmt(board.sample_mean())
+    document.getElementById("theory-mean").innerText = f"theory {fmt(board.theory_mean())}"
+    document.getElementById("stat-sd").innerText = fmt(board.sample_sd())
+    document.getElementById("theory-sd").innerText = f"theory {fmt(board.theory_sd())}"
 
 
 def sync_buttons():
@@ -274,6 +287,7 @@ def on_speed(event):
 def on_bias(event):
     board.p_right = int(document.getElementById("bias").value) / 100
     sync_settings()
+    draw()
 
 
 setup_canvas()
@@ -283,3 +297,4 @@ draw()
 document.getElementById("loading").classList.add("hidden")
 document.getElementById("controls").classList.remove("hidden")
 document.getElementById("settings").classList.remove("hidden")
+document.getElementById("stats").classList.remove("hidden")
