@@ -1,67 +1,58 @@
-# Prompts Given to the AI
+# Project Prompts
 
-AI tool: Claude
-
-Every message I sent the AI for this project is listed below in order, word for word. Each project prompt is followed by a short note on what changed.
-
-## Planning (before any code)
-
-1. *[Pasted the assignment instructions]*
-2. *[Pasted the assignment instructions again, together with the project ideas spreadsheet]*
-
-## Project prompts
+AI tool: Claude. Prompts are listed in order and have been lightly edited for spelling, grammar and clarity; each keeps its original meaning. The original wording is preserved in this repository's commit history.
 
 ### Prompt 1: Initial build
 
-> use python and begin
+> Using Python, begin building the initial version of the Galton Board website.
 
 Change made: Built the first version. It is a single-page "Galton Board" website where balls drop through 12 rows of pegs, bounce left or right with a 50% chance at each peg, and collect in bins at the bottom to form a histogram, with Start, Pause and Reset buttons. It is written in Python and runs in the browser with PyScript, so it can be hosted on GitHub Pages.
 
 ### Prompt 2: Rows and speed sliders
 
-> ok lets do that and will you record it says for step 11 for all the prompts that were fed to the AI and the markdown file? I want to make sure we get all 10 steps odne
+> Add sliders for the number of rows (5–20) and the ball drop speed. Also, keep a record of every prompt in PROMPTS.md so the final submission includes all of them.
 
-Change made: Added a Rows slider (5–20), which rebuilds the board with that many rows of pegs, and a Speed slider (1–10), which controls how fast balls fall and how often new ones drop. Pegs and balls now resize to fit the number of rows.
+Change made: Added a Rows slider (5–20), which rebuilds the board with that many rows of pegs, and a Speed slider (1–10), which controls how fast balls fall and how often new ones drop. Pegs and balls now resize to fit the number of rows. Started this prompt log.
 
 ### Prompt 3: Bias slider
 
-> add a bias slider that changes the left/right probability so the curve can lean to one side
+> Add a bias slider that changes the left/right bounce probability, so the distribution can lean to one side.
 
 Change made: Added a Bias slider (10%–90%) that sets the chance a ball bounces right at each peg. At 50% the bell curve is centered. Higher values shift it right and lower values shift it left. The change applies to newly dropped balls, so pressing Reset shows a clean leaning curve.
 
 ### Prompt 4: Theoretical binomial curve
 
-> draw the theoretical binomial curve on top of the bins so i can compare the simulation to theory\
+> Draw the theoretical binomial curve over the bins so the simulation can be compared with theory.
 
 Change made: Added a dark line over the histogram showing how many balls theory predicts for each bin. It uses the binomial formula C(n, k) · p^k · (1 − p)^(n − k), multiplied by the number of balls that have landed, so it updates with the Rows and Bias sliders. Added a legend labeling the simulation bars and the theory line.
 
-### Prompt 5: Live stats
+### Prompt 5: Live statistics
 
-> add live stats: balls dropped, the average bin, and the SD, each shown next to its theoretical value
+> Add live statistics (balls dropped, the average bin and the standard deviation), each shown next to its theoretical value.
 
 Change made: Added a stats panel above the board that updates as balls land. It shows the number of balls dropped (with how many have landed and how many are still in the air), the average bin next to its theoretical value n·p, and the standard deviation next to its theoretical value √(n·p·(1 − p)). The theory values update when the Rows or Bias slider moves.
 
-### Checking the curve (no code change)
+### Checking the theory curve (no code change)
 
-> wait can you check if the theorical binomial curve is there im not sure if it is
+> Can you check whether the theoretical binomial curve is showing? I'm not sure that it is.
 
 Result: The theory curve code was in the project and already pushed. GitHub Pages takes a minute or two to update and the browser was showing a cached copy, so a hard refresh (Ctrl+Shift+R) shows it.
 
-### Checking the stats (no code change)
+### Checking the statistics (no code change)
 
-> can you check dont think it worked the previous one
+> Can you check whether the previous change worked? I don't think it did.
 
 Result: The stats change had been committed and pushed. The site was showing a cached copy, so a hard refresh (Ctrl+Shift+R) after a couple of minutes shows it.
 
 ### Prompt 6: Drop 1,000 instantly
 
-> add a 'drop 1000 instantly' button that skips the animation
+> Add a "Drop 1,000 instantly" button that skips the animation.
 
 Change made: Added a "Drop 1,000 instantly" button. It runs 1,000 balls through the same coin-flip rules without animating them, so the histogram, theory curve and stats update immediately. It works while the animation is running or paused, and can be clicked repeatedly.
 
 ### Prompt 7: Highlighted ball with a trail
 
-> highlight one ball's path in a different color, leaving a trail.
+> Highlight one ball's path in a different color, leaving a visible trail.
 
 Change made: One ball at a time is now drawn larger in purple and leaves a purple trail showing each left or right bounce on its way down. When it lands, its full path stays on screen for about a second, then the next new ball becomes the highlighted one. Added it to the legend. Reset and changing the number of rows clear the trail.
 
@@ -73,23 +64,23 @@ Change made: Added a "Random Walk: From Pegs to Prices" panel under the board. E
 
 ### Prompt 9: Bin counts and gradient colors
 
-> Show the count above each bin and color the bins on a gradient by height
+> Show the count above each bin, and color the bins on a gradient according to their height.
 
 Change made: Each bin now shows how many balls it holds just above its bar (shortened to "1.2k" style when bins are narrow). Bars are colored on a gradient from pale blue for the shortest to deep navy for the tallest, so the shape of the curve stands out. The legend swatch shows the gradient.
 
 ### Prompt 10: Peg click sounds
 
-> i dont want to do that lets do another thing
+> Instead of the suggested central limit theorem explanation panel, add a different feature.
 
-The AI then offered four options (dark mode, PNG/CSV export, a prediction game, peg sounds), and I picked:
+The AI then offered four options (dark mode, PNG/CSV export, a prediction game and peg sounds), and I chose:
 
-> Peg click sounds
+> Add peg click sounds.
 
 Change made: Balls now make a soft click when they hit pegs, at slightly varied pitches, and a low thunk when they land in a bin. Clicks are capped at about 20 per second so many balls at once still sound pleasant rather than like a buzz. Sound starts when Start is pressed, since browsers only allow audio after a click. A "Sound: On / Off" button mutes and unmutes it.
 
 ### Prompt 11: Dark mode toggle
 
-> dark mode toggle
+> Add a dark mode toggle.
 
 Change made: Added a "Dark mode / Light mode" button in the top-right corner. It switches the page and both canvases (the board and the random walk chart) to a dark color scheme, with brighter bars, pegs and lines so everything stays readable. The choice is saved in the browser and remembered on the next visit. On a first visit, the page follows the computer's own light or dark setting.
 
@@ -99,14 +90,16 @@ Change made: Added a "Dark mode / Light mode" button in the top-right corner. It
 
 Change made: Added README.md. It covers what a Galton board is, every feature and control, the math behind the theory curve, stats and random-walk bands (with caveats), the technology (Python running in the browser with PyScript), what each file does, how to run it locally, and how the project was built with AI prompts.
 
-## Setup help (no code changes)
+## Setup and submission help (no code changes)
 
-These messages were about creating the GitHub repo, unzipping the project and pushing with Git Bash. They did not change the code.
+These prompts were about creating the GitHub repository, unzipping the project, pushing with Git Bash and preparing the submission. They did not change the code.
 
-- > can you look at my google chrome i tried creating empty pubic repo
-- > taje a screenshot and look for me please
-- > how to To push the first version, unzip `galton-board.zip`, then open Git Bash inside the folder that contains `index.html` and `main.py`, and run:
-- > i dont see a galton-board.zip
-- > can you look at my galton board zip and find git bash
-- > authentication succeeded
-- > do i need to for the project am i done? Should I email professor?
+- > Can you check my Chrome browser? I tried to create an empty public repository.
+- > Please take a screenshot and check it for me.
+- > How do I unzip galton-board.zip, open Git Bash in the project folder and run the push commands?
+- > I can't find galton-board.zip.
+- > Can you find my galton-board zip file and open Git Bash?
+- > GitHub authentication succeeded.
+- > Am I finished with the project, or are there steps remaining? Should I email the professor?
+- > Please send me the site URL, the GitHub link and the prompts.
+- > In PROMPTS.md, remove everything before the project prompts and edit my prompts so they read more clearly.
